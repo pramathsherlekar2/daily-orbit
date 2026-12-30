@@ -5519,9 +5519,10 @@ function pill(){
   var nav=document.getElementById('nav');if(!nav)return;
   var p=document.getElementById('navPill');if(!p){p=document.createElement('div');p.id='navPill';nav.insertBefore(p,nav.firstChild)}
   var a=nav.querySelector('.navitem.active');if(!a){nav.classList.remove('v24on');return}
-  var nr=nav.getBoundingClientRect(),r=a.getBoundingClientRect();
-  p.style.height=r.height+'px';p.style.width=r.width+'px';
-  p.style.transform='translate('+(r.left-nr.left)+'px,'+(r.top-nr.top)+'px)';
+  var x=0,y=0,e=a;while(e&&e!==nav&&e!==document.body){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}
+  if(e!==nav){var nr=nav.getBoundingClientRect(),r0=a.getBoundingClientRect();x=r0.left-nr.left+nav.scrollLeft-nav.clientLeft;y=r0.top-nr.top+nav.scrollTop-nav.clientTop}
+  p.style.height=a.offsetHeight+'px';p.style.width=a.offsetWidth+'px';
+  p.style.transform='translate('+x+'px,'+y+'px)';
   nav.classList.add('v24on');
 }
 var seen={};
@@ -5546,7 +5547,7 @@ var mo=new MutationObserver(function(){requestAnimationFrame(function(){pill();w
 function boot(){
   var nav=document.getElementById('nav');if(nav)mo.observe(nav,{subtree:true,attributes:true,attributeFilter:['class'],childList:true});
   var v=document.getElementById('view-today');if(v)mo.observe(v,{subtree:true,attributes:true,attributeFilter:['class','aria-pressed'],childList:true});
-  run();addEventListener('resize',pill);
+  run();addEventListener('resize',pill);try{document.fonts&&document.fonts.ready.then(pill)}catch(e){}addEventListener('load',pill);setTimeout(pill,800);setTimeout(pill,2500);try{var _nv=document.getElementById('nav');if(_nv&&window.ResizeObserver)new ResizeObserver(pill).observe(_nv)}catch(e){}
 }
 setTimeout(boot,900);
 })();
