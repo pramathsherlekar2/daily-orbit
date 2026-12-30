@@ -7421,7 +7421,7 @@ V.MON=MON;
 });
 
 function index(){
-  var I={t:{},s:{},l:{},c:{},cm:(DATA.gh&&DATA.gh.commits)||{}};
+  var I={t:{},s:{},l:{},c:{},cm:(window.V37&&V37.allC?V37.allC():((DATA.gh&&DATA.gh.commits)||{}))};
   DATA.tasks.forEach(function(t){if(t.done&&t.doneKey)I.t[t.doneKey]=(I.t[t.doneKey]||0)+1});
   DATA.expenses.forEach(function(e){I.s[e.key]=(I.s[e.key]||0)+num(e.amount)});
   (DATA.slog||[]).forEach(function(l){I.l[l.key]=(I.l[l.key]||0)+l.min});
@@ -7570,7 +7570,7 @@ function sl(t){var f=STAT.find(function(x){return x[0]===t});return f?f[1]:t}
 function ensure(){
   if(!Array.isArray(DATA.projects))DATA.projects=[];
   if(!DATA.gh||typeof DATA.gh!=='object')DATA.gh={user:'pramathsherlekar2',repos:[],rc:{},commits:{},synced:0};
-  if(!DATA.gh.rc)DATA.gh.rc={};if(!DATA.gh.commits)DATA.gh.commits={};if(!DATA.gh.repos)DATA.gh.repos=[];
+  if(!DATA.gh.manual)DATA.gh.manual={};if(!DATA.gh.imp)DATA.gh.imp={};if(!DATA.gh.rc)DATA.gh.rc={};if(!DATA.gh.commits)DATA.gh.commits={};if(!DATA.gh.repos)DATA.gh.repos=[];
   DATA.projects.forEach(function(p){['todos','log','team','deadlines','prep'].forEach(function(k){if(!Array.isArray(p[k]))p[k]=[]});if(p.stack==null)p.stack=''});
 }
 ensure();
@@ -7586,6 +7586,27 @@ function daysLeft(k){return daysTo(k)}
 function find(id){return DATA.projects.find(function(p){return p.id===id})}
 function safeUrl(u){return /^https?:\/\//i.test(u||'')?u:''}
 
+function allC(){ensure();var o={};[DATA.gh.commits,DATA.gh.imp,DATA.gh.manual].forEach(function(m){Object.keys(m||{}).forEach(function(k){o[k]=(o[k]||0)+(+m[k]||0)})});return o}
+V.allC=allC;
+function parseImport(txt){
+  var out={},n=0,bad=0;
+  String(txt||'').split(/\r?\n/).forEach(function(ln){
+    ln=ln.trim();if(!ln)return;
+    var m=ln.match(/(\d{4})-(\d{1,2})-(\d{1,2})/),d=null,cnt=1;
+    if(m){d=new Date(+m[1],+m[2]-1,+m[3]);var rest=ln.slice(m.index+m[0].length).match(/[,;\s]+(\d+)\s*$/);if(rest)cnt=+rest[1]}
+    else{var t=Date.parse(ln);if(!isNaN(t))d=new Date(t)}
+    if(!d||isNaN(d)||cnt<1||cnt>500){bad++;return}
+    var k=keyOf(d);out[k]=(out[k]||0)+cnt;n+=cnt
+  });
+  return {map:out,n:n,bad:bad};
+}
+function doImport(txt,replace){
+  ensure();var r=parseImport(txt);if(!r.n){toast('No dates found. Use one date per line, like 2026-03-14.');return}
+  if(replace)DATA.gh.imp={};
+  Object.keys(r.map).forEach(function(k){DATA.gh.imp[k]=(DATA.gh.imp[k]||0)+r.map[k]});
+  save();toast('Imported '+r.n+' commit'+(r.n>1?'s':'')+(r.bad?' ('+r.bad+' lines skipped)':''));drawMap();
+}
+function setManual(k,n){ensure();n=Math.max(0,Math.min(500,n|0));if(n)DATA.gh.manual[k]=n;else delete DATA.gh.manual[k];save()}
 /* ---------- github sync ---------- */
 var syncing=false;
 function localKey(iso8){var d=new Date(iso8);return keyOf(d)}
@@ -7646,8 +7667,8 @@ var CH={year:new Date().getFullYear(),yb:new Date().getFullYear()+1,type:'',mode
 function repoType(rn){var p=DATA.projects.find(function(p){return repoName(p.repo).toLowerCase()===rn.toLowerCase()});return p?p.type:'personal'}
 function dayScore(k,d,I){
   var c=0;
-  if(CH.type){Object.keys(DATA.gh.rc).forEach(function(rn){if(repoType(rn)===CH.type)c+=DATA.gh.rc[rn][k]||0})}
-  else c=DATA.gh.commits[k]||0;
+  if(CH.type){Object.keys(DATA.gh.rc).forEach(function(rn){if(repoType(rn)===CH.type)c+=DATA.gh.rc[rn][k]||0});if(CH.type==='personal')c+=(DATA.gh.imp[k]||0)+(DATA.gh.manual[k]||0)}
+  else c=allC()[k]||0;
   if(CH.mode==='commits')return {s:c,c:c,h:0,m:0};
   var hk=0;DATA.projects.forEach(function(p){if(p.type!=='hackathon'||(CH.type&&CH.type!==p.type))return;var a=pDate(p,'start'),b=pDate(p,'end')||a;if(a&&d>=a&&d<=b)hk=2});
   var m=(I.l[k]||0);
@@ -7674,7 +7695,7 @@ function gridHtml(y,mini,I){
   return '<div class="v38hm'+(mini?' mini':'')+'" style="--cols:'+(total/7)+'"><div class="v38ml">'+months+'</div><div class="v38g">'+cells+'</div></div>';
 }
 function yearStats(y,I){
-  var c=0,act=0,k;Object.keys(DATA.gh.commits).forEach(function(kk){var p=kk.split('-');if(+p[2]===y){c+=DATA.gh.commits[kk];act++}});
+  var c=0,act=0,k;var AC=allC();Object.keys(AC).forEach(function(kk){var p=kk.split('-');if(+p[2]===y){c+=AC[kk];act++}});
   var pr=DATA.projects.filter(function(p){return p.start&&dkey(p.start).split('-')[2]==y&&(!CH.type||p.type===CH.type)}).length;
   var fin=DATA.projects.filter(function(p){return p.end&&p.status==='completed'&&dkey(p.end).split('-')[2]==y&&(!CH.type||p.type===CH.type)}).length;
   return {c:c,act:act,pr:pr,fin:fin};
@@ -7683,6 +7704,7 @@ function drawMap(){
   var v=document.getElementById('view-codemap');if(!v)return;ensure();var body=v.querySelector('.v36body'),I=V.index();
   var ys=yearStats(CH.year,I),yb=yearStats(CH.yb,I),y0=new Date().getFullYear(),yo=function(s){var o='';for(var y=y0-4;y<=y0+2;y++)o+='<option value="'+y+'"'+(y===s?' selected':'')+'>'+y+'</option>';return o};
   var h='<div class="f3c"><div class="f3top"><div class="f3h">GitHub</div><div class="f3s" id="v38st">'+(DATA.gh.synced?'Last synced '+new Date(DATA.gh.synced).toLocaleString():'Not synced yet.')+'</div></div><div class="f3ed"><input type="text" id="v38user" placeholder="GitHub username" value="'+V.esc(DATA.gh.user||'')+'" aria-label="GitHub username" autocapitalize="off" spellcheck="false"><button type="button" class="btn sm" id="v38sync">Sync from GitHub</button></div><div class="f3s" style="margin-top:8px">Reads your public repos and your commits. Repos not on GitHub can be added by hand in Projects. It also syncs by itself every few hours on your Pages site.</div></div>';
+  h+='<div class="f3c"><div class="f3h">No GitHub sync? Add commits yourself</div><div class="f3s" style="margin:6px 0 10px">Click any day on the grid to log commits by hand. Or paste dates below, one per line like 2026-03-14, or with a count like 2026-03-14,5. To get them, run git log --since=2026-01-01 --format=%ad --date=short inside a repo. Imports and manual counts add to GitHub sync, so do not log the same commits twice.</div><textarea id="v38imp" rows="4" aria-label="Commit dates" placeholder="2026-03-14&#10;2026-03-14&#10;2026-03-15,3" style="width:100%;resize:vertical"></textarea><div class="mbtns" style="justify-content:flex-start;gap:8px;margin-top:8px"><button type="button" class="btn sm" id="v38doimp">Import dates</button><label class="btn ghost sm" style="cursor:pointer">Choose a file<input type="file" id="v38file" accept=".txt,.csv,.log,text/plain" hidden></label><label class="f3s" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="v38rep"> Replace earlier import</label><button type="button" class="btn ghost sm" id="v38clr">Clear imported</button></div><div class="f3s" style="margin-top:6px">'+Object.keys(DATA.gh.imp).reduce(function(s,k){return s+DATA.gh.imp[k]},0)+' imported, '+Object.keys(DATA.gh.manual).reduce(function(s,k){return s+DATA.gh.manual[k]},0)+' logged by hand.</div></div>';
   h+='<div class="f3grid"><div class="f3c"><div class="f3l">Commits in '+CH.year+'</div><div class="f3big">'+ys.c+'</div><div class="f3s">'+ys.act+' active days</div></div><div class="f3c"><div class="f3l">Projects started</div><div class="f3big">'+ys.pr+'</div><div class="f3s">'+ys.fin+' finished in '+CH.year+'</div></div><div class="f3c"><div class="f3l">Study hours in '+CH.year+'</div><div class="f3big">'+((DATA.slog||[]).filter(function(l){return l.key.split('-')[2]==CH.year}).reduce(function(s,l){return s+l.min},0)/60).toFixed(1)+'</div><div class="f3s">from the Study log</div></div></div>';
   h+='<div class="f3c"><div class="f3top"><div class="f3h">Activity in <select data-chs="year" aria-label="Year" class="v38yr">'+yo(CH.year)+'</select></div><div class="f3q" style="margin:0"><button type="button" class="v34chip'+(CH.mode==='combined'?' on':'')+'" data-chmode="combined">Combined score</button><button type="button" class="v34chip'+(CH.mode==='commits'?' on':'')+'" data-chmode="commits">Commits only</button></div></div>';
   h+='<div class="f3q" style="margin:0 0 10px"><button type="button" class="v34chip'+(!CH.type?' on':'')+'" data-chtype="">All types</button>'+TYPES.map(function(t){return '<button type="button" class="v34chip'+(CH.type===t[0]?' on':'')+'" data-chtype="'+t[0]+'"><i class="f3dot" style="background:'+TCOL[t[0]]+';margin-right:6px"></i>'+t[1]+'</button>'}).join('')+'</div>';
@@ -7701,8 +7723,10 @@ function projModal(p){
 }
 function dayModal(k){
   var I=V.index(),d=parseKey(k),sc=dayScore(k,d,I),pins=pinsOn(k);
-  openModal('<h3>'+V.esc(d.toDateString())+'</h3><div class="f3s">'+sc.c+' commit'+(sc.c===1?'':'s')+' · '+Math.round(sc.m)+' min studied'+(sc.h?' · hackathon day':'')+'</div>'+(pins.length?pins.map(function(x){return '<div class="f3row v38pr" data-v38pj="'+x.p.id+'" tabindex="0" role="button"><i class="f3dot" style="background:'+TCOL[x.p.type]+'"></i><div class="f3t"><b>'+V.esc(x.p.name)+'</b><small>'+(x.t==='s'?'Started':'Finished')+' · '+tl(x.p.type)+' · '+sl(x.p.status)+'</small></div></div>'}).join(''):'<div class="tempty">No project start or finish on this day.</div>')+'<div class="mbtns"><button class="btn" id="v38c">Close</button></div>',function(){
-    document.getElementById('v38c').onclick=closeModal;
+  openModal('<h3>'+V.esc(d.toDateString())+'</h3><div class="f3s">'+sc.c+' commit'+(sc.c===1?'':'s')+' · '+Math.round(sc.m)+' min studied'+(sc.h?' · hackathon day':'')+'</div>'+(pins.length?pins.map(function(x){return '<div class="f3row v38pr" data-v38pj="'+x.p.id+'" tabindex="0" role="button"><i class="f3dot" style="background:'+TCOL[x.p.type]+'"></i><div class="f3t"><b>'+V.esc(x.p.name)+'</b><small>'+(x.t==='s'?'Started':'Finished')+' · '+tl(x.p.type)+' · '+sl(x.p.status)+'</small></div></div>'}).join(''):'<div class="tempty">No project start or finish on this day.</div>')+'<div class="f3c" style="margin:12px 0"><div class="f3s">Commits you log by hand for this day</div><div class="f3ed" style="align-items:center;gap:10px;margin-top:6px"><button type="button" class="btn ghost sm" id="v38mm" aria-label="One fewer">-</button><b id="v38mn" style="min-width:2ch;text-align:center">'+((DATA.gh.manual[k])||0)+'</b><button type="button" class="btn sm" id="v38mp" aria-label="One more">+</button></div></div><div class="mbtns"><button class="btn" id="v38c">Close</button></div>',function(){
+    document.getElementById('v38c').onclick=function(){closeModal();drawMap()};
+    var step=function(dl){setManual(k,(DATA.gh.manual[k]||0)+dl);document.getElementById('v38mn').textContent=DATA.gh.manual[k]||0};
+    document.getElementById('v38mm').onclick=function(){step(-1)};document.getElementById('v38mp').onclick=function(){step(1)};
   });
 }
 document.addEventListener('click',function(e){
@@ -7710,13 +7734,15 @@ document.addEventListener('click',function(e){
   var pj=t.closest('[data-v38pj]');if(pj){var q=find(pj.dataset.v38pj);if(q)projModal(q);return}
   if(!t.closest('#view-codemap'))return;
   if(t.closest('#v38sync')){var u=document.getElementById('v38user').value.trim().replace(/^@/,'');DATA.gh.user=u;save();ghSync(false);return}
+  if(t.closest('#v38doimp')){doImport(document.getElementById('v38imp').value,document.getElementById('v38rep').checked);return}
+  if(t.closest('#v38clr')){DATA.gh.imp={};save();toast('Imported commits cleared');drawMap();return}
   if(b=t.closest('[data-chmode]')){CH.mode=b.dataset.chmode;drawMap();return}
   if(b=t.closest('[data-chtype]')){CH.type=b.dataset.chtype;drawMap();return}
   if(b=t.closest('[data-chp]')){var p=find(b.dataset.chp);if(p)projModal(p);return}
   if(b=t.closest('[data-cmd]')){dayModal(b.dataset.cmd);return}
 });
 document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.v38pr')){e.preventDefault();e.target.click()}});
-document.addEventListener('change',function(e){var t=e.target;if(t&&t.dataset&&t.dataset.chs){CH[t.dataset.chs]=+t.value;drawMap()}});
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='v38file'&&t.files&&t.files[0]){var fr=new FileReader();fr.onload=function(){document.getElementById('v38imp').value=String(fr.result||'').slice(0,400000);toast('File loaded. Press Import dates.')};fr.readAsText(t.files[0]);return}if(t&&t.dataset&&t.dataset.chs){CH[t.dataset.chs]=+t.value;drawMap()}});
 VIEWR.codemap=function(){drawMap();};
 
 /* ---------- project tracker ---------- */
