@@ -4708,7 +4708,8 @@ function gCapture(f,now){
 function gLoadLib(){
   return new Promise((ok,no)=>{
     if(window.Hands)return ok();
-    const s=document.createElement('script');s.src='mp/hands.js';s.onload=()=>window.Hands?ok():no(new Error('lib'));s.onerror=()=>no(new Error('lib'));document.head.appendChild(s);
+    const B=['mp/','https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/','https://unpkg.com/@mediapipe/hands@0.4.1675469240/'];
+    const tryAt=i=>{if(i>=B.length)return no(new Error('lib'));const s=document.createElement('script');s.src=B[i]+'hands.js';s.onload=()=>{if(window.Hands){window.__mpBase=B[i];ok()}else{s.remove();tryAt(i+1)}};s.onerror=()=>{s.remove();tryAt(i+1)};document.head.appendChild(s)};tryAt(0);
   });
 }
 async function gStart(quiet){
@@ -4721,7 +4722,7 @@ async function gStart(quiet){
   try{
     GS.stream=stream;const v=$('gvid');v.srcObject=stream;await v.play();
     gLabel('Loading hand model…');await gLoadLib();
-    const hands=new window.Hands({locateFile:f=>'mp/'+f});
+    const hands=new window.Hands({locateFile:f=>(window.__mpBase||'mp/')+f});
     hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.6,minTrackingConfidence:.5,selfieMode:false});
     hands.onResults(gResults);await hands.initialize();GS.hands=hands;
   }catch(e){GS.loading=false;gStop(true);toast('Could not load the hand model in this view.');return}
