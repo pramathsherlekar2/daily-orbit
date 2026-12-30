@@ -5519,6 +5519,8 @@ function pill(){
   var nav=document.getElementById('nav');if(!nav)return;
   var p=document.getElementById('navPill');if(!p){p=document.createElement('div');p.id='navPill';nav.insertBefore(p,nav.firstChild)}
   var a=nav.querySelector('.navitem.active');if(!a){nav.classList.remove('v24on');return}
+  if(pill._a!==a){pill._a=a;try{var t0=a.offsetTop,b0=t0+a.offsetHeight,e0=a.offsetParent;while(e0&&e0!==nav&&e0!==document.body){t0+=e0.offsetTop;b0+=e0.offsetTop;e0=e0.offsetParent}
+    if(e0===nav){if(t0<nav.scrollTop+8)nav.scrollTop=Math.max(0,t0-24);else if(b0>nav.scrollTop+nav.clientHeight-8)nav.scrollTop=b0-nav.clientHeight+24}}catch(er){}}
   var x=0,y=0,e=a;while(e&&e!==nav&&e!==document.body){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}
   if(e!==nav){var nr=nav.getBoundingClientRect(),r0=a.getBoundingClientRect();x=r0.left-nr.left+nav.scrollLeft-nav.clientLeft;y=r0.top-nr.top+nav.scrollTop-nav.clientTop}
   p.style.height=a.offsetHeight+'px';p.style.width=a.offsetWidth+'px';
