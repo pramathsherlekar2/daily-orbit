@@ -1887,6 +1887,33 @@ html:not(.v36lite) #sceneBg{transform:translate3d(calc(var(--px)*-16px),calc(var
 .v38card,.f3c,.card{backface-visibility:hidden}
 html.v36lite .v39g{background-image:none}
 @media(prefers-reduced-motion:reduce){#modalBg.show #modal,#toast,.toast{animation:none}}
+/* v40 bucket + wishlist */
+.v40row{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid rgba(255,255,255,.07);flex-wrap:wrap}
+.v40row:first-of-type{border-top:0}
+.v40row.dn .v40mid b{text-decoration:line-through;opacity:.6}
+.v40mid{flex:1;min-width:180px;display:flex;flex-direction:column;gap:3px}
+.v40mid small,.v40w small{color:var(--mute,#9aa3b5);font-size:12px}
+.v40act{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.v40st{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;border-radius:999px;padding:6px 12px;font-size:12px;min-width:98px;cursor:pointer}
+.v40st.s-doing{background:rgba(224,166,58,.18);border-color:rgba(224,166,58,.5)}
+.v40st.s-done{background:rgba(79,214,156,.2);border-color:rgba(79,214,156,.55)}
+.v40w{padding:14px 0;border-top:1px solid rgba(255,255,255,.07)}
+.v40w:first-of-type{border-top:0}
+.v40wh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.v40pr{font-weight:600;margin-left:auto}
+.v40ok{color:#4fd69c;font-size:12px}
+.v40bad{color:#ff8f8f;font-size:12px}
+.v40sm{width:110px}
+.v40add{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.v40add input,.v40add select{flex:1 1 170px;min-width:0;width:auto;background:rgba(255,255,255,.05);color:inherit;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:11px 14px;font:inherit}
+.v40add input::placeholder{color:rgba(255,255,255,.45)}
+.v40add .btn{flex:0 0 auto}
+.v40add label{display:flex;flex-direction:column;gap:6px;flex:1 1 170px}
+.v40act input.v40sm{width:120px!important;flex:0 0 auto;background:rgba(255,255,255,.05);color:inherit;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:7px 10px;font:inherit;font-size:13px}
+.v40x{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:inherit;cursor:pointer;font-size:16px;line-height:1}
+.v40x:hover{background:rgba(255,111,142,.2)}
+.v40w a,.v40mid a{color:#ffc766;text-decoration:underline}
+#view-bucket .v36body,#view-wishlist .v36body{max-width:100%}
 
 body.oi-lock>*:not(#oi-host):not(template):not(script){visibility:hidden!important}
 #oi-host{position:fixed;inset:0;z-index:100000;background:#000;transition:opacity 1s cubic-bezier(0.22,1,0.36,1)}
@@ -6451,17 +6478,17 @@ var _vc31=VIEWR.calendar;VIEWR.calendar=function(){_vc31.apply(this,arguments);l
 /* ===== v32: fewer top-level features, sub-tabs inside each ===== */
 (function(){
 var host=document.getElementById('view-vision');
-['rewards','review','studyhub','studylog','marks','compare','projects','codemap'].forEach(function(id){
+['rewards','review','studyhub','studylog','marks','compare','projects','codemap','bucket','wishlist'].forEach(function(id){
   if(document.getElementById('view-'+id)||!host)return;
   var s=document.createElement('section');s.className='view';s.id='view-'+id;host.parentNode.insertBefore(s,host.nextSibling);
 });
-NAV.push(['rewards','Rewards','star'],['review','Weekly review','star'],['studyhub','Study overview','book'],['studylog','Study log','book'],['marks','Marks','book'],['compare','Compare','insights'],['projects','Projects','goals'],['codemap','Code heatmap','dots']);
+NAV.push(['rewards','Rewards','star'],['review','Weekly review','star'],['studyhub','Study overview','book'],['studylog','Study log','book'],['marks','Marks','book'],['compare','Compare','insights'],['projects','Projects','goals'],['codemap','Code heatmap','dots'],['bucket','Bucket list','vision'],['wishlist','Wishlist','finances']);
 var G=[
  ['today','Today','today',[['today','Today']]],
  ['plan','Plan','calendar',[['calendar','Calendar'],['tasks','Tasks'],['timeline','Timeline'],['content','Content']]],
  ['study','Study','academics',[['studyhub','Overview'],['academics','Exams and CGPA'],['subjects','Subjects'],['studylog','Study log'],['marks','Marks'],['weeklab','Week lab']]],
  ['health','Health','health',[['health','Health']]],
- ['goals','Goals','goals',[['goals','Goals'],['vision','Vision board'],['rewards','Rewards'],['review','Weekly review'],['reset','Monthly reset']]],
+ ['goals','Goals','goals',[['goals','Goals'],['vision','Vision board'],['bucket','Bucket list'],['wishlist','Wishlist'],['rewards','Rewards'],['review','Weekly review'],['reset','Monthly reset']]],
  ['money','Finances','finances',[['finances','Finances']]],
  ['insights','Insights','insights',[['insights','Insights'],['activity','Activity'],['dots','Year in dots']]],
  ['compare','Compare','insights',[['compare','Compare']]],
@@ -6856,7 +6883,7 @@ setTimeout(()=>{try{checkBadges(true)}catch(e){}},1500);
 
 /* ---- phone: More button in the bottom bar ---- */
 var v34ensure;(function(){
-  var GR=[['Plan',[['calendar','Calendar'],['tasks','Tasks'],['timeline','Timeline'],['content','Content']]],['Study',[['academics','Academics'],['subjects','Subjects'],['weeklab','Week lab']]],['Health',[['health','Health']]],['Goals',[['goals','Goals'],['vision','Vision board'],['rewards','Rewards'],['review','Weekly review'],['reset','Monthly reset']]],['Insights',[['insights','Insights'],['activity','Activity'],['dots','Year in dots']]],['Build',[['projects','Projects'],['codemap','Code heatmap'],['compare','Compare']]],['Settings',[['settings','Settings'],['look','Appearance'],['gestures','Gestures']]]];
+  var GR=[['Plan',[['calendar','Calendar'],['tasks','Tasks'],['timeline','Timeline'],['content','Content']]],['Study',[['academics','Academics'],['subjects','Subjects'],['weeklab','Week lab']]],['Health',[['health','Health']]],['Goals',[['goals','Goals'],['vision','Vision board'],['bucket','Bucket list'],['wishlist','Wishlist'],['rewards','Rewards'],['review','Weekly review'],['reset','Monthly reset']]],['Insights',[['insights','Insights'],['activity','Activity'],['dots','Year in dots']]],['Build',[['projects','Projects'],['codemap','Code heatmap'],['compare','Compare']]],['Settings',[['settings','Settings'],['look','Appearance'],['gestures','Gestures']]]];
   v34ensure=function(){var mn=document.getElementById('mnav');if(!mn||mn.querySelector('#v34more'))return;
   var b=document.createElement('button');b.type='button';b.id='v34more';b.setAttribute('aria-label','More');
   b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span>More</span>';
@@ -7909,6 +7936,155 @@ document.addEventListener('pointerdown',function(e){
   b.classList.add('v39p');setTimeout(function(){b.classList.remove('v39p')},180);
 },{passive:true});
 /* 5. 3D spinning coin on achievement toasts handled in css; heading letters lift in 3D */
+})();
+/* v40: bucket list + wishlist */
+(function(){
+var V=window.V37,arm=V.arm,esc=V.esc,num=V.num;
+var CATS5=[['travel','Travel'],['skill','Skill'],['hobby','Hobby'],['career','Career'],['fitness','Fitness']];
+var CCOL={travel:'#4fb8d6',skill:'#e0a63a',hobby:'#e07ad0',career:'#7f9cf5',fitness:'#4fd69c'};
+var ST=[['todo','Not started'],['doing','In progress'],['done','Done']];
+var PRI=[['must','Must have'],['nice','Nice to have'],['someday','Someday']];
+var PCOL={must:'#ff6f8e',nice:'#e0a63a',someday:'#8a93a6'};
+function ens(){
+  if(!Array.isArray(DATA.bucket))DATA.bucket=[];
+  if(!Array.isArray(DATA.wish))DATA.wish=[];
+  if(!Array.isArray(DATA.savings))DATA.savings=[];
+  if(!Array.isArray(DATA.expenses))DATA.expenses=[];
+  if(typeof DATA.wishCap!=='number')DATA.wishCap=0;
+}
+['bucket','wishlist'].forEach(function(id){
+  var s=document.getElementById('view-'+id);
+  if(!s){s=document.createElement('section');s.className='view';s.id='view-'+id;var h=document.getElementById('view-vision');h.parentNode.insertBefore(s,h.nextSibling)}
+  if(!s.querySelector('.v36body')){var b=document.createElement('div');b.className='v36body';s.appendChild(b)}
+});
+function lab(arr,k){var r=arr.find(function(x){return x[0]===k});return r?r[1]:k}
+function chip(on,attr,val,txt,col){return '<button type="button" class="v34chip'+(on?' on':'')+'" '+attr+'="'+val+'">'+(col?'<i class="f3dot" style="background:'+col+';margin-right:6px"></i>':'')+txt+'</button>'}
+function safeHref(u){u=String(u||'').trim();return /^https?:\/\//i.test(u)?u:''}
+function curY(){return new Date().getFullYear()}
+function bYear(b){return b.date?+b.date.slice(0,4):(b.y||curY())}
+function dueInfo(b){
+  if(!b.date||b.status==='done')return '';
+  var d=Math.round((new Date(b.date+'T00:00:00')-new Date(new Date().toDateString()))/864e5);
+  return d<0?'<span class="v40bad">'+(-d)+' day'+(d===-1?'':'s')+' overdue</span>':(d===0?'Due today':'in '+d+' day'+(d===1?'':'s'));
+}
+/* ---------- bucket ---------- */
+var BF={cat:'',st:'',yr:curY()};
+function syncLinked(){
+  DATA.bucket.forEach(function(b){
+    if(b.task){var t=DATA.tasks.find(function(x){return x.id===b.task});if(t&&t.done&&b.status!=='done'){b.status='done';b.doneKey=t.doneKey||todayKey()}}
+  });
+}
+function drawBucket(){
+  var v=document.getElementById('view-bucket');if(!v)return;ens();syncLinked();var body=v.querySelector('.v36body');
+  var all=DATA.bucket.filter(function(b){return bYear(b)===BF.yr});
+  var n={todo:0,doing:0,done:0};all.forEach(function(b){n[b.status]++});
+  var yrs={};yrs[curY()]=1;DATA.bucket.forEach(function(b){yrs[bYear(b)]=1});
+  var yo=Object.keys(yrs).sort().map(function(y){return '<option value="'+y+'"'+(+y===BF.yr?' selected':'')+'>'+y+'</option>'}).join('');
+  var h='<div class="f3c"><div class="f3h">Add to the list</div><div class="f3s" style="margin:4px 0 10px">Skills to learn, places to see, experiences and challenges for the year.</div><div class="v40add"><input type="text" id="v40bt" placeholder="What do you want to do" aria-label="Bucket list item" maxlength="120"><select id="v40bc" aria-label="Category">'+CATS5.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>'}).join('')+'</select><input type="date" id="v40bd" aria-label="Target date, optional"><button type="button" class="btn" id="v40badd">Add</button></div></div>';
+  h+='<div class="f3grid"><div class="f3c"><div class="f3l">Done</div><div class="f3big">'+n.done+'</div><div class="f3s">of '+all.length+' in '+BF.yr+'</div></div><div class="f3c"><div class="f3l">In progress</div><div class="f3big">'+n.doing+'</div><div class="f3s">being worked on</div></div><div class="f3c"><div class="f3l">Not started</div><div class="f3big">'+n.todo+'</div><div class="f3s">still waiting</div></div></div>';
+  var list=all.filter(function(b){return (!BF.cat||b.cat===BF.cat)&&(!BF.st||b.status===BF.st)}).sort(function(a,b){var o={doing:0,todo:1,done:2};return o[a.status]-o[b.status]||(a.date||'9').localeCompare(b.date||'9')});
+  h+='<div class="f3c"><div class="f3top"><div class="f3h">My list <select data-v40yr aria-label="Year" class="v38yr">'+yo+'</select></div></div>';
+  h+='<div class="f3q" style="margin:0 0 8px">'+chip(!BF.cat,'data-v40cat','','All')+CATS5.map(function(c){return chip(BF.cat===c[0],'data-v40cat',c[0],c[1],CCOL[c[0]])}).join('')+'</div>';
+  h+='<div class="f3q" style="margin:0 0 10px">'+chip(!BF.st,'data-v40st','','Any status')+ST.map(function(s){return chip(BF.st===s[0],'data-v40st',s[0],s[1])}).join('')+'</div>';
+  h+=list.length?list.map(function(b){
+    return '<div class="v40row'+(b.status==='done'?' dn':'')+'"><button type="button" class="v40st s-'+b.status+'" data-v40cy="'+b.id+'" aria-label="Status: '+lab(ST,b.status)+'. Tap to change">'+lab(ST,b.status)+'</button><div class="v40mid"><b>'+esc(b.text)+'</b><small><i class="f3dot" style="background:'+CCOL[b.cat]+'"></i> '+lab(CATS5,b.cat)+(b.date?' · '+esc(dayLabel(keyOf(fromIso(b.date))))+' · '+dueInfo(b):'')+(b.status==='done'&&b.doneKey?' · finished '+esc(dayLabel(b.doneKey)):'')+'</small></div><div class="v40act">'+
+      (b.task?'<span class="v34chip">Task linked</span>':'<button type="button" class="btn ghost sm" data-v40tk="'+b.id+'">Make task</button>')+
+      (b.goal?'<span class="v34chip">Goal linked</span>':'<button type="button" class="btn ghost sm" data-v40gl="'+b.id+'">Make goal</button>')+
+      '<button type="button" class="v40x" data-v40bx="'+b.id+'" aria-label="Delete">×</button></div></div>';
+  }).join(''):'<div class="tempty">'+(all.length?'Nothing matches these filters.':'Your list is empty. Add the first thing above.')+'</div>';
+  h+='</div>';
+  /* recap */
+  var done=all.filter(function(b){return b.status==='done'}),pend=all.filter(function(b){return b.status!=='done'}),pc=all.length?Math.round(done.length/all.length*100):0;
+  h+='<div class="f3c"><div class="f3h">Year-end recap '+BF.yr+'</div><div class="f3s" style="margin:4px 0 10px">'+(all.length?done.length+' done, '+pend.length+' still pending ('+pc+'% complete)':'Nothing added for this year.')+'</div><div class="f3bar" style="height:10px"><i style="width:'+pc+'%;background:#4fd69c"></i></div>';
+  if(all.length){
+    h+='<div style="margin-top:12px">'+CATS5.map(function(c){var a=all.filter(function(b){return b.cat===c[0]});if(!a.length)return '';var d=a.filter(function(b){return b.status==='done'}).length;return '<div class="f3row"><i class="f3dot" style="background:'+CCOL[c[0]]+'"></i><div class="f3t"><b>'+c[1]+'</b><small>'+d+' of '+a.length+' done</small></div><div class="f3bar" style="width:40%;height:8px"><i style="width:'+Math.round(d/a.length*100)+'%;background:'+CCOL[c[0]]+'"></i></div></div>'}).join('')+'</div>';
+    if(pend.length)h+='<div class="f3s" style="margin-top:10px"><b>Still pending:</b> '+pend.map(function(b){return esc(b.text)}).join(', ')+'</div>';
+    if(done.length)h+='<div class="f3s" style="margin-top:6px"><b>Done:</b> '+done.map(function(b){return esc(b.text)}).join(', ')+'</div>';
+  }
+  h+='</div>';
+  body.innerHTML=h;
+}
+/* ---------- wishlist ---------- */
+var WF={pri:'',show:'want'};
+function monthSpend(){var d=new Date(),mk=(d.getMonth()+1)+'-',yr=String(d.getFullYear());return DATA.expenses.filter(function(e){var p=String(e.key).split('-');return +p[0]===d.getMonth()+1&&p[2]===yr}).reduce(function(s,e){return s+(+e.amount||0)},0)}
+function yearBought(){var y=String(curY());return DATA.wish.filter(function(w){return w.status==='bought'&&String(w.boughtKey||'').split('-')[2]===y}).reduce(function(s,w){return s+(+w.paid||0)},0)}
+function cur(w){return +w.price||0}
+function fit(w,capLeft,mLeft){
+  var p=cur(w);if(!p)return '';
+  var bad=[];if(DATA.wishCap>0&&p>capLeft)bad.push('over your yearly wish cap');if(+DATA.budget>0&&p>mLeft)bad.push('over this month\'s budget left');
+  return bad.length?'<span class="v40bad">'+bad.join(' and ')+'</span>':((DATA.wishCap>0||+DATA.budget>0)?'<span class="v40ok">Fits your budget</span>':'');
+}
+function drawWish(){
+  var v=document.getElementById('view-wishlist');if(!v)return;ens();var body=v.querySelector('.v36body');
+  var want=DATA.wish.filter(function(w){return w.status!=='bought'}),bought=DATA.wish.filter(function(w){return w.status==='bought'});
+  var wantTot=want.reduce(function(s,w){return s+cur(w)},0),spent=yearBought(),capLeft=DATA.wishCap>0?DATA.wishCap-spent:Infinity,mLeft=+DATA.budget>0?DATA.budget-monthSpend():Infinity;
+  var h='<div class="f3c"><div class="f3h">Add a wish</div><div class="v40add"><input type="text" id="v40wn" placeholder="What do you want to buy" aria-label="Item name" maxlength="100"><input type="number" id="v40wp" placeholder="Price estimate" min="0" inputmode="decimal" aria-label="Price estimate"><select id="v40wr" aria-label="Priority">'+PRI.map(function(p){return '<option value="'+p[0]+'">'+p[1]+'</option>'}).join('')+'</select><input type="url" id="v40wl" placeholder="Link, optional" aria-label="Link"><button type="button" class="btn" id="v40wadd">Add</button></div></div>';
+  h+='<div class="f3grid"><div class="f3c"><div class="f3l">Still wanted</div><div class="f3big">'+money(wantTot)+'</div><div class="f3s">'+want.length+' item'+(want.length===1?'':'s')+'</div></div><div class="f3c"><div class="f3l">Bought in '+curY()+'</div><div class="f3big">'+money(spent)+'</div><div class="f3s">'+bought.length+' item'+(bought.length===1?'':'s')+' in total</div></div><div class="f3c"><div class="f3l">Yearly wish cap</div><div class="f3big">'+(DATA.wishCap>0?money(Math.max(0,DATA.wishCap-spent)):'None')+'</div><div class="f3ed" style="margin-top:6px"><input type="number" id="v40cap" min="0" placeholder="Set cap" value="'+(DATA.wishCap||'')+'" aria-label="Yearly wish cap"><button type="button" class="btn sm" id="v40capb">Save</button></div>'+(+DATA.budget>0?'<div class="f3s" style="margin-top:6px">Left in this month\'s budget: '+money(Math.max(0,mLeft))+'</div>':'<div class="f3s" style="margin-top:6px">Set a monthly budget in Finances to check against it too.</div>')+'</div></div>';
+  h+='<div class="f3c"><div class="f3top"><div class="f3h">Wishlist</div><div class="f3q" style="margin:0">'+chip(WF.show==='want','data-v40sh','want','Wanted')+chip(WF.show==='bought','data-v40sh','bought','Bought')+'</div></div>';
+  if(WF.show==='want'){
+    h+='<div class="f3q" style="margin:0 0 10px">'+chip(!WF.pri,'data-v40pf','','All')+PRI.map(function(p){return chip(WF.pri===p[0],'data-v40pf',p[0],p[1],PCOL[p[0]])}).join('')+'</div>';
+    var o={must:0,nice:1,someday:2},list=want.filter(function(w){return !WF.pri||w.pri===WF.pri}).sort(function(a,b){return o[a.pri]-o[b.pri]});
+    h+=list.length?list.map(function(w){
+      var hist=w.hist||[],first=hist.length?hist[0].p:cur(w),pct=first?Math.round((cur(w)-first)/first*100):0,sv=w.sav&&DATA.savings.find(function(s){return s.id===w.sav}),lk=safeHref(w.link);
+      var drop=w.alert>0&&cur(w)>0&&cur(w)<=w.alert;
+      return '<div class="v40w"><div class="v40wh"><i class="f3dot" style="background:'+PCOL[w.pri]+'"></i><b>'+esc(w.name)+'</b><span class="v34chip">'+lab(PRI,w.pri)+'</span><span class="v40pr">'+(cur(w)?money(cur(w)):'No price')+'</span>'+(pct&&hist.length>1?'<span class="'+(pct<0?'v40ok':'v40bad')+'">'+(pct<0?'↓ ':'↑ ')+Math.abs(pct)+'% since first price</span>':'')+(drop?'<span class="v40ok">Price alert: at or below '+money(w.alert)+'</span>':'')+'</div>'+
+      '<div class="f3s">'+(lk?'<a href="'+esc(lk)+'" target="_blank" rel="noopener noreferrer">Open link</a> · ':'')+fit(w,capLeft,mLeft)+(w.alert>0&&!drop?' · alert at '+money(w.alert):'')+'</div>'+
+      (sv?'<div class="f3s" style="margin-top:6px">Saving for it: '+money(sv.saved||0)+' of '+money(sv.target||0)+'</div><div class="f3bar" style="height:6px"><i style="width:'+Math.min(100,Math.round((sv.saved||0)/(sv.target||1)*100))+'%;background:#4fd69c"></i></div>':'')+
+      '<div class="v40act" style="margin-top:8px"><input type="number" min="0" class="v40sm" id="v40pu-'+w.id+'" placeholder="New price" aria-label="New price"><button type="button" class="btn ghost sm" data-v40pu="'+w.id+'">Update price</button><input type="number" min="0" class="v40sm" id="v40al-'+w.id+'" placeholder="Alert at" aria-label="Alert price" value="'+(w.alert||'')+'"><button type="button" class="btn ghost sm" data-v40al="'+w.id+'">Set alert</button>'+
+      (sv?'':'<button type="button" class="btn ghost sm" data-v40sv="'+w.id+'">Start savings goal</button>')+
+      '<button type="button" class="btn sm" data-v40by="'+w.id+'">Bought</button><button type="button" class="v40x" data-v40wx="'+w.id+'" aria-label="Delete">×</button></div></div>';
+    }).join(''):'<div class="tempty">'+(want.length?'Nothing at this priority.':'No wishes yet. Add one above.')+'</div>';
+  }else{
+    h+=bought.length?bought.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0)}).map(function(w){var diff=(+w.paid||0)-cur(w);return '<div class="v40w"><div class="v40wh"><i class="f3dot" style="background:'+PCOL[w.pri]+'"></i><b>'+esc(w.name)+'</b><span class="v40pr">'+money(w.paid||0)+'</span><span class="'+(diff>0?'v40bad':'v40ok')+'">'+(cur(w)?(diff===0?'As estimated':(diff>0?money(diff)+' over estimate':money(-diff)+' under estimate')):'')+'</span></div><div class="f3s">Bought '+esc(dayLabel(w.boughtKey))+' <button type="button" class="btn ghost sm" data-v40un="'+w.id+'">Move back to wanted</button> <button type="button" class="v40x" data-v40wx="'+w.id+'" aria-label="Delete">×</button></div></div>'}).join(''):'<div class="tempty">Nothing bought yet.</div>';
+  }
+  h+='</div>';
+  body.innerHTML=h;
+}
+function buyModal(w){
+  openModal('<h3>Mark as bought</h3><div class="f3s">'+esc(w.name)+'</div><div class="v40add" style="margin:12px 0"><label class="f3s">Price paid<input type="number" id="v40pp" min="0" value="'+(cur(w)||'')+'"></label><label class="f3s">Date<input type="date" id="v40pd" value="'+new Date().toISOString().slice(0,10)+'"></label></div><label class="f3s" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="v40px" checked> Also log it as an expense</label><div class="mbtns"><button class="btn ghost" id="v40pc">Cancel</button><button class="btn" id="v40po">Save</button></div>',function(){
+    document.getElementById('v40pc').onclick=closeModal;
+    document.getElementById('v40po').onclick=function(){
+      var p=num(document.getElementById('v40pp').value),d=document.getElementById('v40pd').value;if(!(p>=0)||!d){toast('Enter the price and date');return}
+      w.status='bought';w.paid=p;w.boughtKey=keyOf(fromIso(d));w.ts=Date.now();
+      if(document.getElementById('v40px').checked&&p>0)DATA.expenses.unshift({id:uid(),text:w.name,amount:p,key:w.boughtKey,ts:Date.now(),cat:'Shopping'});
+      var sv=w.sav&&DATA.savings.find(function(s){return s.id===w.sav});if(sv&&(+sv.saved||0)>=(+sv.target||0)){}
+      save();closeModal();toast('Marked as bought');drawWish();
+    };
+  });
+}
+/* ---------- events ---------- */
+document.addEventListener('click',function(e){
+  var t=e.target,b;if(!t.closest)return;
+  if(t.closest('#view-bucket')){
+    ens();
+    if(t.closest('#v40badd')){var tx=document.getElementById('v40bt').value.trim();if(!tx){document.getElementById('v40bt').focus();return}var d=document.getElementById('v40bd').value;DATA.bucket.push({id:uid(),text:tx,cat:document.getElementById('v40bc').value,date:d,status:'todo',doneKey:'',y:d?+d.slice(0,4):curY(),ts:Date.now()});if(d)BF.yr=+d.slice(0,4);save();toast('Added');drawBucket();return}
+    if(b=t.closest('[data-v40cat]')){BF.cat=b.dataset.v40cat;drawBucket();return}
+    if(b=t.closest('[data-v40st]')){BF.st=b.dataset.v40st;drawBucket();return}
+    var it=function(a){return DATA.bucket.find(function(x){return x.id===a})};
+    if(b=t.closest('[data-v40cy]')){var i=it(b.dataset.v40cy);i.status=i.status==='todo'?'doing':i.status==='doing'?'done':'todo';i.doneKey=i.status==='done'?todayKey():'';if(i.task){var tk=DATA.tasks.find(function(x){return x.id===i.task});if(tk){tk.done=i.status==='done';tk.doneKey=i.doneKey}}save();drawBucket();return}
+    if(b=t.closest('[data-v40tk]')){var i=it(b.dataset.v40tk),tk={id:uid(),text:i.text,done:false,pri:'med',due:i.date?keyOf(fromIso(i.date)):'',subs:[],doneKey:''};DATA.tasks.push(tk);i.task=tk.id;save();toast('Task created');drawBucket();return}
+    if(b=t.closest('[data-v40gl]')){var i=it(b.dataset.v40gl),g={id:uid(),name:i.text,why:'From my bucket list',icon:'target',deadline:i.date||'',created:Date.now(),milestones:[],tasks:[],habits:[],checks:[]};DATA.goals.push(g);i.goal=g.id;save();toast('Goal created in Goals');drawBucket();return}
+    if(b=t.closest('[data-v40bx]')){arm(b,'Tap again to delete',function(){DATA.bucket=DATA.bucket.filter(function(x){return x.id!==b.dataset.v40bx});save();drawBucket()});return}
+  }
+  if(t.closest('#view-wishlist')){
+    ens();var W=function(a){return DATA.wish.find(function(x){return x.id===a})};
+    if(t.closest('#v40wadd')){var n=document.getElementById('v40wn').value.trim();if(!n){document.getElementById('v40wn').focus();return}var p=num(document.getElementById('v40wp').value)||0;DATA.wish.push({id:uid(),name:n,price:p,link:document.getElementById('v40wl').value.trim(),pri:document.getElementById('v40wr').value,status:'want',hist:p?[{p:p,key:todayKey()}]:[],alert:0,sav:'',ts:Date.now()});save();toast('Added');drawWish();return}
+    if(t.closest('#v40capb')){var c=num(document.getElementById('v40cap').value);DATA.wishCap=c>0?c:0;save();toast(c>0?'Cap saved':'Cap cleared');drawWish();return}
+    if(b=t.closest('[data-v40sh]')){WF.show=b.dataset.v40sh;drawWish();return}
+    if(b=t.closest('[data-v40pf]')){WF.pri=b.dataset.v40pf;drawWish();return}
+    if(b=t.closest('[data-v40pu]')){var w=W(b.dataset.v40pu),p=num(document.getElementById('v40pu-'+w.id).value);if(!(p>0)){toast('Enter a price above zero');return}w.hist=w.hist||[];if(!w.hist.length&&cur(w))w.hist.push({p:cur(w),key:todayKey()});var old=cur(w);w.price=p;w.hist.push({p:p,key:todayKey()});save();toast(w.alert>0&&p<=w.alert?'Price alert: '+w.name+' is now '+money(p):(p<old?'Price dropped to '+money(p):'Price updated'));drawWish();return}
+    if(b=t.closest('[data-v40al]')){var w=W(b.dataset.v40al),a=num(document.getElementById('v40al-'+w.id).value);w.alert=a>0?a:0;save();toast(a>0?'Alert set at '+money(a):'Alert cleared');drawWish();return}
+    if(b=t.closest('[data-v40sv]')){var w=W(b.dataset.v40sv);if(!(cur(w)>0)){toast('Add a price first');return}var s={id:uid(),name:w.name,target:cur(w),saved:0};DATA.savings.push(s);w.sav=s.id;save();toast('Savings goal created in Finances');drawWish();return}
+    if(b=t.closest('[data-v40by]')){buyModal(W(b.dataset.v40by));return}
+    if(b=t.closest('[data-v40un]')){var w=W(b.dataset.v40un);w.status='want';save();drawWish();return}
+    if(b=t.closest('[data-v40wx]')){arm(b,'Tap again to delete',function(){DATA.wish=DATA.wish.filter(function(x){return x.id!==b.dataset.v40wx});save();drawWish()});return}
+  }
+});
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-v40yr')){BF.yr=+t.value;drawBucket()}});
+document.addEventListener('keydown',function(e){if(e.key!=='Enter')return;var t=e.target;if(t.id==='v40bt'){document.getElementById('v40badd').click()}if(t.id==='v40wn'||t.id==='v40wp'||t.id==='v40wl'){document.getElementById('v40wadd').click()}});
+VIEWR.bucket=drawBucket;VIEWR.wishlist=drawWish;
+var _sw40=switchView;
+switchView=function(id){_sw40.apply(this,arguments);try{if(id==='bucket')drawBucket();if(id==='wishlist')drawWish()}catch(er){console.error(er)}};
 })();
 
 V8W.forEach(f=>f());
