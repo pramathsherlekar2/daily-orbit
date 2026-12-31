@@ -1934,6 +1934,7 @@ html:not(.v41off) .v34chip:active{transform:scale(.95)}
 html:not(.v41off) .v40st,html:not(.v41off) .v40x{transition:transform .2s ease,background .2s ease}
 html:not(.v41off) .v40st:active,html:not(.v41off) .v40x:active{transform:scale(.92)}
 @media (prefers-reduced-motion:reduce){.v41row,.f3bar>i,.v41draw,.logo2 .ring{animation:none!important}}
+.v38acts{margin-top:10px;display:flex}.v38acts .f3b{width:100%}.v38done{opacity:.72}.v38done b{text-decoration:line-through;text-decoration-thickness:1px}.v38g{margin-top:14px}.v38gh{margin-bottom:8px}.v38gs{margin:12px 0 8px}
 
 body.oi-lock>*:not(#oi-host):not(template):not(script){visibility:hidden!important}
 #oi-host{position:fixed;inset:0;z-index:100000;background:#000;transition:opacity 1s cubic-bezier(0.22,1,0.36,1)}
@@ -2313,7 +2314,7 @@ function load(){
   if(raw){
     try{
       const o=JSON.parse(raw);
-      Object.keys(DATA).forEach(k=>{if(o[k]!==undefined&&o[k]!==null)DATA[k]=o[k]});
+      Object.keys(o).forEach(k=>{if(k!=='__proto__'&&k!=='constructor'&&o[k]!==undefined&&o[k]!==null)DATA[k]=o[k]});
       if(migrated){
         DATA.habits=(o.habits||[]).map(h=>({id:h.id||uid(),title:h.title,log:h.log||{}}));
         if(!DATA.habits.length)DATA.habits=fresh().habits;
@@ -7826,27 +7827,41 @@ function allDeadlines(){
   });
   return o.filter(function(x){return x.key&&daysTo(x.key)>=0}).sort(function(a,b){return daysTo(a.key)-daysTo(b.key)});
 }
+function isGh(x){return !!(x.gh||/github\.com\//i.test(x.repo||''))}
+function card(x){
+     var open=x.todos.filter(function(t){return !t.done}).length,nx=allDeadlines().find(function(d){return d.p.id===x.id}),c=commits30(x),last=x.log.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0)})[0];
+     return '<div class="v38card'+(x.status==='completed'?' v38done':'')+'" data-pjo="'+x.id+'" tabindex="0" role="button"><div class="top"><i class="f3dot" style="background:'+TCOL[x.type]+'"></i><span>'+tl(x.type)+'</span><em class="st s-'+x.status+'">'+sl(x.status)+'</em></div><b>'+V.esc(x.name)+'</b><p>'+V.esc((x.desc||'No description yet.').slice(0,110))+'</p>'+(x.stack?'<div class="chips">'+String(x.stack).split(/[\n,]+/).map(function(s){return s.trim()}).filter(Boolean).slice(0,4).map(function(s){return '<span>'+V.esc(s)+'</span>'}).join('')+'</div>':'')+'<div class="meta">'+open+' open item'+(open===1?'':'s')+(nx?' · '+V.esc(nx.label)+' in '+daysTo(nx.key)+'d':'')+'</div>'+(c?spark(c.a)+'<div class="meta">'+c.t+' commits, last 30 days</div>':'')+(last?'<div class="meta">Log: '+V.esc(last.text.slice(0,60))+'</div>':'')+'<div class="v38acts"><button type="button" class="f3b" data-pjdone="'+x.id+'">'+(x.status==='completed'?'Reopen':'Mark complete')+'</button></div></div>'}
+function grp(title,arr){
+  if(!arr.length)return '';
+  var act=arr.filter(function(x){return x.status!=='completed'}),dn=arr.filter(function(x){return x.status==='completed'});
+  return '<div class="v38g"><div class="f3h v38gh">'+title+' <small>'+arr.length+'</small></div>'+(act.length?'<div class="v38cards">'+act.map(card).join('')+'</div>':'')+(dn.length?'<div class="f3s v38gs">Completed ('+dn.length+')</div><div class="v38cards">'+dn.map(card).join('')+'</div>':'')+'</div>';
+}
+function groupsHtml(L){
+  if(!L.length)return '<div class="tempty">No projects here yet. Add one above, or sync GitHub in Code heatmap.</div>';
+  var g=L.filter(isGh),o=L.filter(function(x){return !isGh(x)});
+  if(PJ.src==='gh')return grp('GitHub repositories',g)||'<div class="tempty">No GitHub projects here.</div>';
+  if(PJ.src==='other')return grp('Other projects',o)||'<div class="tempty">No other projects here.</div>';
+  return grp('GitHub repositories',g)+grp('Other projects',o);
+}
 function drawProjects(){
   var v=document.getElementById('view-projects');if(!v)return;ensure();var body=v.querySelector('.v36body');
   var p=PJ.sel&&find(PJ.sel);if(PJ.sel&&!p)PJ.sel=null;
   if(p)return drawDetail(p,body);
-  var L=DATA.projects.filter(function(x){return (!PJ.fs||x.status===PJ.fs)&&(!PJ.ft||x.type===PJ.ft)});
+  var L=DATA.projects.filter(function(x){return (!PJ.fs||x.status===PJ.fs)&&(!PJ.ft||x.type===PJ.ft)&&(!PJ.src||(PJ.src==='gh')===isGh(x))});
   var cnt=function(s){return DATA.projects.filter(function(x){return x.status===s}).length};
   var dl=allDeadlines().slice(0,6),res=DATA.projects.filter(function(x){return x.status==='completed'&&!x.resume});
   var h='<div class="f3grid">'+STAT.map(function(s){return '<div class="f3c v38sc'+(PJ.fs===s[0]?' on':'')+'" data-pjfs="'+s[0]+'" tabindex="0" role="button"><div class="f3l">'+s[1]+'</div><div class="f3big">'+cnt(s[0])+'</div></div>'}).join('')+'</div>';
   if(dl.length)h+='<div class="f3c"><div class="f3h">Deadlines coming up</div>'+dl.map(function(x){var n=daysTo(x.key);return '<div class="f3row v38pr" data-pjo="'+x.p.id+'" tabindex="0" role="button"><i class="f3dot" style="background:'+TCOL[x.p.type]+'"></i><div class="f3t"><b>'+V.esc(x.label)+'</b><small>'+V.esc(x.p.name)+' · '+V.esc(dayLabel(x.key))+'</small></div><span class="v38due'+(n<=3?' hot':'')+'">'+(n===0?'Today':n===1?'Tomorrow':n+' days')+'</span></div>'}).join('')+'</div>';
   if(res.length)h+='<div class="f3c v38res"><div class="f3h">Ready for your resume</div>'+res.map(function(x){var line='Built '+x.name+(x.desc?', '+x.desc.replace(/\.$/,''):'')+(x.stack?'. Tech: '+String(x.stack).split(/[\n,]+/).map(function(s){return s.trim()}).filter(Boolean).slice(0,6).join(', '):'')+(x.repo?'. '+x.repo:'')+'.';return '<div class="f3row"><div class="f3t"><b>'+V.esc(x.name)+'</b><small style="white-space:normal">'+V.esc(line)+'</small></div><button type="button" class="f3b" data-pjcopy="'+x.id+'">Copy line</button><button type="button" class="f3b" data-pjres="'+x.id+'">Mark added</button></div>'}).join('')+'</div>';
   h+='<form class="f3c f3add" id="v38add" autocomplete="off"><div class="f3h">New project</div><div class="f3fr"><input type="text" id="v38n" placeholder="Project name" maxlength="60" required aria-label="Project name"><select id="v38t" aria-label="Type">'+TYPES.map(function(t){return '<option value="'+t[0]+'">'+t[1]+'</option>'}).join('')+'</select><select id="v38s" aria-label="Status">'+STAT.map(function(t){return '<option value="'+t[0]+'"'+(t[0]==='building'?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select><input type="date" id="v38d" aria-label="Start date" value="'+iso(new Date())+'"><input type="url" id="v38r" placeholder="Repo link (optional)" aria-label="Repo link"><button class="btn" type="submit">Add</button></div></form>';
-  h+='<div class="f3c"><div class="f3top"><div class="f3h">Projects <small>'+L.length+'</small></div><div class="f3fl"><select data-pjf="fs" aria-label="Status filter"><option value="">All statuses</option>'+STAT.map(function(t){return '<option value="'+t[0]+'"'+(PJ.fs===t[0]?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select><select data-pjf="ft" aria-label="Type filter"><option value="">All types</option>'+TYPES.map(function(t){return '<option value="'+t[0]+'"'+(PJ.ft===t[0]?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select></div></div>'+
-   (L.length?'<div class="v38cards">'+L.map(function(x){
-     var open=x.todos.filter(function(t){return !t.done}).length,nx=allDeadlines().find(function(d){return d.p.id===x.id}),c=commits30(x),last=x.log.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0)})[0];
-     return '<div class="v38card" data-pjo="'+x.id+'" tabindex="0" role="button"><div class="top"><i class="f3dot" style="background:'+TCOL[x.type]+'"></i><span>'+tl(x.type)+'</span><em class="st s-'+x.status+'">'+sl(x.status)+'</em></div><b>'+V.esc(x.name)+'</b><p>'+V.esc((x.desc||'No description yet.').slice(0,110))+'</p>'+(x.stack?'<div class="chips">'+String(x.stack).split(/[\n,]+/).map(function(s){return s.trim()}).filter(Boolean).slice(0,4).map(function(s){return '<span>'+V.esc(s)+'</span>'}).join('')+'</div>':'')+'<div class="meta">'+open+' open item'+(open===1?'':'s')+(nx?' · '+V.esc(nx.label)+' in '+daysTo(nx.key)+'d':'')+'</div>'+(c?spark(c.a)+'<div class="meta">'+c.t+' commits, last 30 days</div>':'')+(last?'<div class="meta">Log: '+V.esc(last.text.slice(0,60))+'</div>':'')+'</div>'}).join('')+'</div>':'<div class="tempty">No projects here yet. Add one above, or sync GitHub in Code heatmap.</div>')+'</div>';
+  h+='<div class="f3c"><div class="f3top"><div class="f3h">Projects <small>'+L.length+'</small></div><div class="f3fl"><select data-pjf="src" aria-label="Source filter"><option value="">All sources</option><option value="gh"'+(PJ.src==='gh'?' selected':'')+'>GitHub repos</option><option value="other"'+(PJ.src==='other'?' selected':'')+'>Other projects</option></select><select data-pjf="fs" aria-label="Status filter"><option value="">All statuses</option>'+STAT.map(function(t){return '<option value="'+t[0]+'"'+(PJ.fs===t[0]?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select><select data-pjf="ft" aria-label="Type filter"><option value="">All types</option>'+TYPES.map(function(t){return '<option value="'+t[0]+'"'+(PJ.ft===t[0]?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select></div></div>'+
+   groupsHtml(L)+'</div>';
   body.innerHTML=h;
 }
 function sec(title,inner){return '<div class="f3c"><div class="f3h">'+title+'</div>'+inner+'</div>'}
 function drawDetail(p,body){
   var ru=safeUrl(p.repo),c=commits30(p);
-  var h='<div class="f3c"><div class="f3nav"><button type="button" class="f3b" id="v38back">‹ All projects</button><span class="f3sp"></span><button type="button" class="f3b f3d" id="v38del">Delete project</button></div>'+
+  var h='<div class="f3c"><div class="f3nav"><button type="button" class="f3b" id="v38back">‹ All projects</button><span class="f3sp"></span><button type="button" class="btn sm" data-pjdone="'+p.id+'">'+(p.status==='completed'?'Reopen':'Mark complete')+'</button><button type="button" class="f3b f3d" id="v38del">Delete project</button></div>'+
    '<input type="text" class="v38title" data-pf="name" value="'+V.esc(p.name)+'" maxlength="60" aria-label="Project name">'+
    '<div class="f3fr" style="margin-top:10px"><select data-pf="status" aria-label="Status">'+STAT.map(function(t){return '<option value="'+t[0]+'"'+(p.status===t[0]?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select><select data-pf="type" aria-label="Type">'+TYPES.map(function(t){return '<option value="'+t[0]+'"'+(p.type===t[0]?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select><label class="v38lb">Start<input type="date" data-pf="start" value="'+(p.start||'')+'"></label><label class="v38lb">Finish<input type="date" data-pf="end" value="'+(p.end||'')+'"></label></div>'+
    '<div class="f3fr" style="margin-top:10px"><input type="url" data-pf="repo" placeholder="Repo link" value="'+V.esc(p.repo||'')+'" aria-label="Repo link">'+(ru?'<a class="f3b" href="'+V.esc(ru)+'" target="_blank" rel="noopener noreferrer">Open repo</a>':'')+'</div>'+
@@ -7871,6 +7886,7 @@ document.addEventListener('click',function(e){
   var t=e.target,b;if(!t.closest)return;
   if(!t.closest('#view-projects'))return;
   if(b=t.closest('[data-pjfs]')){PJ.fs=PJ.fs===b.dataset.pjfs?'':b.dataset.pjfs;drawProjects();return}
+  if(b=t.closest('[data-pjdone]')){var z=find(b.dataset.pjdone);if(z){if(z.status==='completed'){z.status='building';z.end='';z.manualDone=false;toast('Reopened')}else{z.status='completed';z.manualDone=true;if(!z.end)z.end=iso(new Date());toast('Marked complete')}save();drawProjects()}return}
   if(b=t.closest('[data-pjo]')){PJ.sel=b.dataset.pjo;drawProjects();window.scrollTo({top:0});return}
   if(b=t.closest('[data-pjcopy]')){var x=find(b.dataset.pjcopy),line=b.parentNode.querySelector('small').textContent;try{navigator.clipboard.writeText(line).then(function(){toast('Copied')},function(){toast('Copy is blocked here')})}catch(er){toast('Copy is blocked here')}return}
   if(b=t.closest('[data-pjres]')){var y=find(b.dataset.pjres);if(y){y.resume=true;save();drawProjects()}return}
