@@ -11,3 +11,4 @@ self.addEventListener('notificationclick',function(e){
     return self.clients.openWindow(self.registration.scope);
   }));
 });
+self.addEventListener('fetch',function(e){});

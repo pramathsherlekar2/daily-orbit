@@ -1941,7 +1941,7 @@ body.oi-lock>*:not(#oi-host):not(template):not(script){visibility:hidden!importa
 .app.oi-in{animation:oiReveal 1.1s cubic-bezier(0.22,1,0.36,1) backwards}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap">
-</head>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#050807"><script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})</script></head>
 <body>
 <div id="oi-host"></div>
 <template id="oi-tpl"><style>
@@ -3388,7 +3388,7 @@ function jStream(text,final){
     const n=jnorm(t);
     if(hs.doneT&&Date.now()-hs.doneAt<4000&&n===hs.doneT)return;
     hs.doneT=n;hs.doneAt=Date.now();jHeard(t);
-  },live?(/(?:\b(?:and|to|the|a|an|at|for|with|my|on|in|of|about|then|from|by|that|is|me|i|if|or|so|add|set|remind|open|call|tell|create|make|schedule)|,)\s*$/i.test(cur)?3200:2000):800);
+  },live?(/(?:\b(?:and|to|the|a|an|at|for|with|my|on|in|of|about|then|from|by|that|is|me|i|if|or|so|add|set|remind|open|call|tell|create|make|schedule)|,)\s*$/i.test(cur)?2800:1300):800);
 }
 const VIEWNAMES={today:'today',calendar:'calendar',tasks:'tasks',task:'tasks',academics:'academics',academic:'academics',health:'health',goals:'goals',goal:'goals',finances:'finances',finance:'finances',money:'finances',content:'content',vision:'vision',activity:'activity',heatmap:'activity',insights:'insights',insight:'insights',reset:'reset',settings:'settings',dots:'dots',subjects:'subjects',subject:'subjects',attendance:'subjects',syllabus:'subjects',appearance:'look',wallpaper:'look',banner:'look',look:'look',week:'weeklab',lab:'weeklab'};
 (async function(){
@@ -3461,7 +3461,7 @@ function jMicOn(){
 }
 function jMicOff(){JV.on=false;JV.stopping=true;JLS.s('jv_auto','0');jStopListen();if(JV.dict&&JV.mode==='dict'){try{JV.dict.stop()}catch(e){}}jStopSpeech();jSet('off');$('jsay').textContent='Microphone off. Tap the orb to wake me.';jMini('Microphone off')}
 function jListen(){
-  if(JV.mode!=='sr'||!SRC||!JV.on||JV.rec||JV.speaking||JV.busy)return;
+  if(JV.mode!=='sr'||!SRC||!JV.on||JV.rec)return;
   const r=new SRC();r.continuous=true;r.interimResults=true;r.lang=JV.lang;
   r.onresult=ev=>{for(let i=ev.resultIndex;i<ev.results.length;i++){const res=ev.results[i];jStream(res[0].transcript,res.isFinal)}};
   r.onerror=e=>{
@@ -3473,7 +3473,7 @@ function jListen(){
     else if(e.error==='network'){const m='Speech service unreachable. Check your connection.';$('jsay').textContent=m;jMini(m)}
     else if(e.error==='audio-capture'){const m='No microphone found.';$('jsay').textContent=m;jMini(m)}
   };
-  r.onend=()=>{JV.rec=null;if(JV.on&&!JV.speaking&&!JV.busy)setTimeout(jListen,250)};
+  r.onend=()=>{JV.rec=null;if(JV.on)setTimeout(jListen,40)};
   try{r.start();JV.rec=r}catch(e){JV.rec=null}
 }
 function jStopListen(){const r=JV.rec;JV.rec=null;if(r){r.onend=null;r.onresult=null;try{r.abort()}catch(e){}}}
@@ -3485,7 +3485,8 @@ function wake(silent){
 }
 function sleepSoon(){}
 function jHeard(text){
-  if(!text||JV.busy||JV.speaking)return;
+  if(!text)return;
+  if(JV.busy||JV.speaking){if(WAKE.test(text)||Date.now()<JV.awakeUntil)JV.pend=((JV.pend||'')+' '+text).trim();return}
   const m=text.match(WAKE);
   if(m){
     const rest=(m[1]||'').trim();
@@ -3528,7 +3529,7 @@ function browserSpeak(text){
 }
 async function jSpeak(text){
   if(!text)return;
-  JV.stopSpeech=false;JV.speaking=true;jStopListen();jSet('speaking');clearTimeout(JV.hs.timer);JV.hs.buf='';JV.hs.last='';
+  JV.stopSpeech=false;JV.speaking=true;JV.said=text;JV.saidAt=Date.now();if(JV.mode!=='sr')jStopListen();jSet('speaking');clearTimeout(JV.hs.timer);JV.hs.buf='';JV.hs.last='';
   const dictRun=JV.mode==='dict'&&JV.dict&&JV.dictLive;
   if(JV.voice){
     let done=false;
@@ -3543,7 +3544,7 @@ async function jSpeak(text){
     }
     if(!done)await browserSpeak(text);
   }else await new Promise(r=>setTimeout(r,Math.min(4000,600+text.length*35)));
-  JV.speaking=false;JV.mute=Date.now()+1100;
+  JV.speaking=false;JV.saidAt=Date.now();JV.mute=Date.now()+1100;
   JV.awakeUntil=Date.now()+216e5;
   jSet(JV.on?'awake':'idle');
   if(JV.on){
@@ -3654,7 +3655,7 @@ const ROUTE_RULES='You are Jarvis, the voice assistant inside the user\'s 2027 p
 function toolDigest(){return jTools([]).filter(t=>!/^get_/.test(t.name)).map(t=>t.name+'('+Object.keys((t.inputSchema&&t.inputSchema.properties)||{}).join(',')+'): '+t.description).join('\n')}
 async function runCommand(text){
   if(JV.busy)return;
-  JV.busy=true;jStopListen();$('jyou').textContent=text;jSet('thinking');jMini('Working on it…','say');
+  JV.busy=true;if(JV.mode!=='sr')jStopListen();$('jyou').textContent=text;jSet('thinking');jMini('Working on it…','say');
   let reply='';
   let loc=localIntent(text);
   if(loc===null&&JV.train){const tr=brTrainStep(text);if(tr!==null)loc=tr;else text='Teach a new skill from now on: '+text}
@@ -3673,7 +3674,7 @@ async function runCommand(text){
       else if(!n&&/^(?:hi|hello|hey|hi jarvis|hello jarvis|hey jarvis|good (?:morning|afternoon|evening|night))\b/.test(_s)){reply='At your service, sir.'}
       else if(!n&&/^(?:who are you|what are you|what is your name|what.?s your name|what can you do)\b/.test(_s)){reply='I am Jarvis, the assistant inside your planner, sir. I can add tasks, events and expenses, log water, open pages and start focus timers. For open questions I need my reasoning core, which is offline in this view.'}
       else if(n){save();rerender();reply='Done, sir. Added '+[o.event&&o.event+' event'+(o.event>1?'s':''),o.task&&o.task+' task'+(o.task>1?'s':''),o.expense&&o.expense+' expense'+(o.expense>1?'s':''),o.water&&o.water+' glass'+(o.water>1?'es':'')+' of water'].filter(Boolean).join(' and ')+'. My full reasoning is offline in this view.'}
-      else reply='I can only answer that when my reasoning core is online, sir. I did not add anything. I can still handle commands like add a task, open a page, or start a focus timer.';
+      else{const _b=await jBrain(text);reply=_b||jNoIdea()}
     }else{
       JV.ctl=new AbortController();
       try{
@@ -3701,6 +3702,7 @@ async function runCommand(text){
   if(JV.train&&!/Training mode|Training saved/.test(reply)){JV.train.i++;reply+=' '+brTrainNext()}
   JV.busy=false;
   await jReply(reply);
+  if(JV.pend){const _p=JV.pend;JV.pend='';setTimeout(()=>runCommand(_p),150)}
   if(Date.now()<JV.awakeUntil)JV.awakeUntil=Date.now()+216e5;
 }
 window.jAsk=function(t){wake(true);runCommand(t)};
@@ -8147,6 +8149,101 @@ var mo=new MutationObserver(function(ms){
 });
 function boot(){var m=document.querySelector('.main,#main,main')||document.body;mo.observe(m,{childList:true,subtree:true})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+/* v42: Jarvis conversation layer: barge-in, echo filter, offline brain */
+(function(){
+function words(s){return jnorm(s).split(' ').filter(Boolean)}
+function echoInfo(t){
+  if(!JV.said||Date.now()-(JV.saidAt||0)>(JV.speaking?600000:7000))return null;
+  var sw={};words(JV.said).forEach(function(w){sw[w]=1});var tw=words(t);if(!tw.length)return null;
+  var nov=tw.filter(function(w){return !sw[w]});return{nov:nov,frac:1-nov.length/tw.length,n:tw.length};
+}
+function jBarge(){if(!JV.speaking)return;if(JV.barged&&Date.now()-JV.barged<900)return;JV.barged=Date.now();jStopSpeech();jSet('awake');$('jsay').textContent='Listening…'}
+var _js=jStream;window.__JV=JV;
+jStream=function(t,fin){
+  t=String(t||'').trim();if(!t)return;
+  var e=echoInfo(t);
+  if(e&&e.frac>=.6&&e.nov.length<2&&!/\b(stop|wait|hold on|quiet|enough|cancel)\b/i.test(t))return;
+  if(JV.speaking){
+    var stop=/\b(stop|wait|hold on|pause|quiet|enough|shut up|cancel|excuse me|jarvis)\b/i.test(t);
+    if(stop||(e?(e.nov.length>=2&&e.frac<.5):words(t).length>=2))jBarge();else return;
+  }
+  _js(e&&e.frac>=.3&&e.nov.length>=1?e.nov.join(' '):t,fin);
+};
+window.__jstream=function(t,f){return jStream(t,f)};window.__jspeak=function(t){return jSpeak(t)};
+setInterval(function(){if(JV.on&&JV.mode==='sr'&&!JV.rec&&!JV.stopping)try{jListen()}catch(e){}},2500);
+/* ---- offline brain ---- */
+var JOKES=['Why do programmers prefer dark mode? Because light attracts bugs.','I would tell you a UDP joke, but you might not get it.','There are ten kinds of people: those who read binary and those who do not.','A SQL query walks into a bar, sees two tables and asks: can I join you?','Why did the developer go broke? He used up all his cache.'];
+var QUOTES=['Discipline is choosing between what you want now and what you want most.','Small steps every day beat big plans someday.','You do not rise to your goals, you fall to your systems.','Start where you are, use what you have, do what you can.','The work you avoid is usually the work that matters.'];
+var FACTS=['Honey never spoils. Edible honey has been found in ancient Egyptian tombs.','Octopuses have three hearts and blue blood.','A day on Venus is longer than its year.','Bananas are berries, but strawberries are not.','The first computer bug was a real moth found in a relay in 1947.'];
+var NO=0;
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function num(x){return Math.round(x*1e6)/1e6}
+function mathOf(s){
+  var x=s.replace(/^(?:what is|whats|what's|calculate|compute|how much is|solve|find)\s+/,'').replace(/\bpoint\b/g,'.');
+  var m=x.match(/^(\d+(?:\.\d+)?)\s*(?:percent|%)\s*of\s*(\d+(?:\.\d+)?)$/);if(m)return num(m[1]*m[2]/100);
+  m=x.match(/^(?:the )?(?:square root|sqrt) of (\d+(?:\.\d+)?)$/);if(m)return num(Math.sqrt(+m[1]));
+  m=x.match(/^(?:the )?square of (\d+(?:\.\d+)?)$/);if(m)return num(m[1]*m[1]);
+  x=x.replace(/multiplied by|times|into|\bx\b/g,'*').replace(/divided by|over/g,'/').replace(/plus|add/g,'+').replace(/minus|subtract/g,'-').replace(/to the power of|power/g,'**').replace(/mod(?:ulo)?/g,'%').replace(/\s+/g,'');
+  if(!/^[\d.+\-*/()%]+$/.test(x)||!/\d[+\-*/%]+\d|\*\*/.test(x))return null;
+  try{var v=Function('"use strict";return ('+x+')')();return isFinite(v)?num(v):null}catch(e){return null}
+}
+function spendOn(pred){return (DATA.expenses||[]).filter(pred).reduce(function(s,e){return s+(+e.amount||0)},0)}
+function wiki(q){
+  return new Promise(function(ok){
+    var c=new AbortController(),t=setTimeout(function(){c.abort()},5500);
+    fetch('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&exsentences=2&format=json&origin=*',{signal:c.signal})
+      .then(function(r){return r.json()}).then(function(d){clearTimeout(t);var p=d&&d.query&&d.query.pages;if(!p)return ok(null);var k=Object.keys(p)[0],x=(p[k].extract||'').replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').trim();ok(x?{title:p[k].title,text:x.slice(0,360)}:null)})
+      .catch(function(){clearTimeout(t);ok(null)});
+  });
+}
+window.jBrain=async function(text){
+  var s=text.toLowerCase().replace(/[?!,]/g,' ').replace(/\s+/g,' ').trim(),now=new Date(),k=todayKey(),tm,m;
+  if(/(what.?s|what is|tell me) the time|what time is it|current time/.test(s))return'It is '+now.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+', sir.';
+  if(/(what.?s|what is) (the )?(date|day)|which day is it|today.?s date|what day is (it|today)/.test(s))return'Today is '+now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+', sir.';
+  if(m=s.match(/how many days (?:until|till|to|left (?:for|until|till|to)) (.+)/)){
+    var q=m[1].replace(/^(the|my) /,''),ex=DATA.exams.filter(function(x){return daysTo(x.key)>=0&&x.name.toLowerCase().indexOf(q)>=0})[0];
+    if(ex){var d=daysTo(ex.key);return ex.name+(d===0?' is today, sir.':' is in '+d+' day'+(d>1?'s':'')+', sir.')}
+    if(/new year|2027|january/.test(q)){var ny=Math.ceil((new Date(now.getFullYear()+1,0,1)-now)/864e5);return'New Year is '+ny+' day'+(ny>1?'s':'')+' away, sir.'}
+  }
+  if(/(next|upcoming|when).*(exam|test)|exam.*(when|next)/.test(s)){var nx=DATA.exams.filter(function(x){return daysTo(x.key)>=0}).sort(function(a,b){return daysTo(a.key)-daysTo(b.key)})[0];return nx?'Your next exam is '+nx.name+', in '+daysTo(nx.key)+' day'+(daysTo(nx.key)===1?'':'s')+', sir.':'You have no upcoming exams on record, sir.'}
+  if(/(how many|what|which|list|any).*(tasks|to do|todo|pending)/.test(s)&&!/\badd\b/.test(s)){
+    var open=DATA.tasks.filter(function(t){return !t.done}),tmk=keyOf(new Date(Date.now()+864e5)),want=/tomorrow/.test(s)?open.filter(function(t){return t.due===tmk}):/today/.test(s)?open.filter(function(t){return t.due===k}):open;
+    if(/how many/.test(s))return'You have '+want.length+' open task'+(want.length===1?'':'s')+(/tomorrow/.test(s)?' for tomorrow':/today/.test(s)?' due today':'')+', sir.';
+    return want.length?'You have '+want.length+': '+want.slice(0,5).map(function(t){return t.text}).join(', ')+(want.length>5?', and more':'')+', sir.':'Nothing pending there, sir.';
+  }
+  if(/how (much|many).*(water|glasses)/.test(s))return'You have had '+(DATA.water[k]||0)+' glass'+((DATA.water[k]||0)===1?'':'es')+' of water today, sir.';
+  if(/how much.*(spent|spend)|what.*(spent|spending)/.test(s)){var mo=now.getMonth()+1,yr=String(now.getFullYear());
+    if(/month/.test(s))return'You have spent '+money(spendOn(function(e){var p=String(e.key).split('-');return +p[0]===mo&&p[2]===yr}))+' this month, sir.';
+    return'You have spent '+money(spendOn(function(e){return e.key===k}))+' today, sir.'}
+  if(/streak/.test(s)){var hs=DATA.habits.map(function(h){return[h.title,habitStreak(h)]}).sort(function(a,b){return b[1]-a[1]}).slice(0,3).filter(function(x){return x[1]>0});return hs.length?'Your best streaks: '+hs.map(function(x){return x[0]+' at '+x[1]+' day'+(x[1]>1?'s':'')}).join(', ')+', sir.':'No active streaks yet, sir. Today is a good day to start one.'}
+  if(/tell me a joke|another joke|make me laugh|^joke$/.test(s))return pick(JOKES);
+  if(/motivate|inspire|quote|encourage/.test(s))return pick(QUOTES);
+  if(/fun fact|tell me a fact|random fact|something interesting/.test(s))return pick(FACTS);
+  if(/flip a coin|toss a coin|heads or tails/.test(s))return'It is '+(Math.random()<.5?'heads':'tails')+', sir.';
+  if(/roll a (die|dice)/.test(s))return'You rolled a '+(1+Math.floor(Math.random()*6))+', sir.';
+  if(tm=s.match(/random number (?:between )?(\d+)(?: and | to )(\d+)/)){var lo=+tm[1],hi=+tm[2];return'How about '+(lo+Math.floor(Math.random()*(hi-lo+1)))+', sir.'}
+  if(/who (made|created|built|programmed) you/.test(s))return'I was built into your planner, Daily Orbit, to keep your days in order, sir.';
+  if(/can you hear me|are you there|you there|are you listening/.test(s))return'Loud and clear, sir.';
+  if(/(repeat|say) (that|it) again|what did you say|come again/.test(s))return JV.said||'I have not said anything yet, sir.';
+  if(/i am bored|i.?m bored/.test(s))return'Then let us fix that, sir. A ten minute walk, a quick bucket list item, or one small task you have been avoiding?';
+  if(/i love you|you are (awesome|great|the best|amazing)|good job|well done/.test(s))return'Kind of you to say, sir. I do my best.';
+  if(/^(sorry|my bad|apologies)/.test(s))return'No apology needed, sir.';
+  if(/what can you do|tell me about yourself|your abilities|help me|^help$/.test(s))return'I can add tasks, events and expenses, log water, open pages, run focus timers, read your day, do quick maths, and look things up on Wikipedia when you are online, sir.';
+  if(/good night|going to sleep|going to bed/.test(s))return'Good night, sir. Rest well.';
+  var mv=mathOf(s);if(mv!==null)return'That comes to '+mv+', sir.';
+  if(!/\b(my|i|me|you|your)\b/.test(s.replace(/^(who|what) (is|are|was) /,''))||/^(who|what|explain|define|tell me about|describe)\b/.test(s)){
+    var qq=s.replace(/^(?:hey |ok |okay )?(?:jarvis )?(?:can you |could you )?(?:please )?(?:tell me |explain |describe |define )?(?:what is|what are|what was|who is|who was|who are|about|the meaning of|meaning of|what does)?\s*(?:an? |the )?/,'').replace(/\bmean\b$/,'').trim();
+    if(qq.length>=2&&qq.length<80&&/^(who|what|why|how|when|where|explain|define|tell|describe|which|is |are |does |do )/.test(s)){
+      var w=await wiki(qq);if(w)return w.text}
+  }
+  return null;
+};
+window.jNoIdea=function(){
+  NO++;
+  if(NO===1)return'I could not find that offline, sir. I can answer questions about your day and handle commands, and look up facts when you are online.';
+  return pick(['Sorry sir, I did not catch a request in that.','I do not have an answer for that one, sir.','Could you rephrase that, sir?','That is beyond me for now, sir.']);
+};
 })();
 
 V8W.forEach(f=>f());
